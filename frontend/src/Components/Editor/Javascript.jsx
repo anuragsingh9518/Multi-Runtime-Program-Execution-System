@@ -1,164 +1,123 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import LangList from '../Editor/LangList';
-import copy_icon from '../../assets/copy_icon.gif';
-import download_icon from '../../assets/download_logo.png';
 import { toast } from 'react-hot-toast';
-
-const data = new Date()
-let DayName;
-if(data.getDay() === 1){
-  DayName =  "Monday";
-}
-else if(data.getDay() === 2){
-  DayName =  "Tuesday"; 
-}
-else if(data.getDay() === 3){
-  DayName =  "Wednesday";
-}
-else if(data.getDay() === 4){
-  DayName =  "Thursday";
-}
-else if(data.getDay() === 5){
-  DayName =  "Friday";
-}
-
-else if(data.getDay() === 6){
-  DayName =  "Saturday";
-}
-else if(data.getDay() === 0){
-  DayName =  "Sunday"
-}
-else{
-  DayName =  "CodoFile";
-}
+import { FiPlay, FiCopy, FiDownload, FiTrash2 } from 'react-icons/fi';
 
 function Javascript() {
+  const [code, setCode] = useState('');
+  const [outputLines, setOutputLines] = useState([]);
 
-  const [code,setcode] = useState("");
+  // Hook to capture console.log
+  useEffect(() => {
+    const originalConsoleLog = console.log;
 
-  const runCode = ()=>{
-      try{
-        toast.success("Code Execution Started")
-        let textCode = document.querySelector(".dartpython").value;
-        eval(textCode);
-      }
-      catch(err){
-        toast.error("Please Enter Valid Code")
-        console.log(`${err}`);
-      }
-};
+    console.log = (...args) => {
+      // Convert args to string for display
+      const message = args.map(arg => {
+        if (typeof arg === 'object') return JSON.stringify(arg, null, 2);
+        return String(arg);
+      }).join(' ');
 
+      setOutputLines(prev => [...prev, message]);
+      originalConsoleLog.apply(console, args);
+    };
 
+    return () => {
+      console.log = originalConsoleLog;
+    };
+  }, []);
 
-const originalConsoleLog = console.log;
+  const runCode = () => {
+    if (!code.trim()) {
+      toast.error("Please enter some code");
+      return;
+    }
 
-useEffect(()=>{
-  const consoleOutput = document.getElementById('consoleOutput');
-  const btn = document.querySelector('.btn1');
-
-  const consoleLoghandler = function(message){
-    const paragraph = document.createElement('p');
-    paragraph.textContent = message;
-    consoleOutput.appendChild(paragraph);
-    originalConsoleLog.apply(console);
+    try {
+      setOutputLines([]); // Clear previous output
+      // eslint-disable-next-line
+      eval(code);
+      toast.success("Executed Successfully");
+    } catch (err) {
+      toast.error("Error in Code");
+      setOutputLines(prev => [...prev, `Error: ${err.message}`]);
+    }
   };
 
-  btn.addEventListener('click',()=>{
-    consoleOutput.innerHTML = "";
-  });
-
-  console.log = consoleLoghandler;
-
-  return ()=>{
-    btn.removeEventListener('click',()=>{
-      consoleOutput.innerHTML = "";
-    });
-    console.log = originalConsoleLog;
-  };
-},[]);
-
-// useEffect(()=>{
-//   console.log = function(message){
-//     const consoleOutput = document.getElementById('consoleOutput');
-//       const btn = document.querySelector('.btn1');
-//       btn.addEventListener('click',()=>{
-//         consoleOutput.innerText = "";
-//       })
-//       const paragraph = document.createElement('p');
-//       paragraph.textContent = message;
-//       consoleOutput.appendChild(paragraph);
-//       // originalConsoleLog.apply(cons5ole,arguments);
-//       originalConsoleLog.apply(console);
-//     };
-//   })
-
-  const clear = ()=>{
-    toast.success("Output Cleared")
-    const box = document.querySelector("#consoleOutput");
-    box.innerHTML = "";
+  const clear = () => {
+    setOutputLines([]);
+    toast.success("Output Cleared");
   }
 
-  const copyContent = ()=>{
+  const copyContent = () => {
     navigator.clipboard.writeText(code);
-    toast.success("Copied to Clipboard")
+    toast.success("Copied to Clipboard");
   }
- 
-  const codeToFile = ()=>{
-    toast.success("Download Started");
 
-    const text = document.querySelector(".dartpython").value;
-    const blob = new Blob([text],{type:"text/javascript"});
-
+  const codeToFile = () => {
+    const blob = new Blob([code], { type: "text/javascript" });
     const link = document.createElement("a");
     link.href = window.URL.createObjectURL(blob);
-    const FileCodeName = `CodoFile-(${DayName})`;
-
-    link.download = FileCodeName;
+    link.download = `script-${Date.now()}.js`;
     link.click();
+    toast.success("Downloading file...");
   }
 
   return (
-    <>
-      <div className="jsContainer"> 
-            <div className="jsBody wholeeditorBody">
-                <div className="leftLang">
-                    <LangList leftcolorjs="white"/>
-                </div>
-                <div className="PlaygroundMain">
-                  <div className='runHeaderJS'>
-                    <div className='jsleftheaderfile jsfile'>
-                      <mark><h2>index.js</h2></mark>
-                      <div className='runbtn'>
-                      <button className='vbtn'>
-                      <img className='voicebtn' onClick={copyContent} src={copy_icon} alt='CopyClip'/>
-                      </button>
-                      <button className='vbtn'>
-                      <img className='voicebtn' onClick={codeToFile} src={download_icon} alt='DownLoadCode'/>
-                      </button>
-                        {/* <button className='btn btn1' onClick={handleSubmit}>RUN</button> */}
-                        <button className='btn btn1' onClick={runCode}>RUN</button>
-                      </div>
-                    </div>
-                    <div className='jsrightheaderfile jsfile'>
-                      <mark><p>OUTPUT</p></mark>
-                      <button className='clear' onClick={clear}>Clear</button>
-                    </div>
-                  </div>
-                  <div className='jsplayground playground'>
-                    <div className='leftplayground snippet'>
-                      <textarea className='dartpython' data-testid="jsTextarea" name="javascript" id="javascript" value={code} onChange={(e)=>setcode(e.target.value)} placeholder='console.log("Hello CodoPlayer");'></textarea>
-                    </div>
-                    <h1 className="invisible">
-                      <mark>Output</mark>
-                    </h1>
-                    <div className='rightplayground snippet' id='consoleOutput' data-testid="consoleOutput" >
-                    {/* <p>{output}</p> */}
-                    </div>
-                  </div>
-                </div>
+    <div className="flex flex-col h-[85vh]">
+      <LangList />
+
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
+        {/* Editor Section */}
+        <div className="glass-panel flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5">
+            <h2 className="font-bold text-gray-300">index.js</h2>
+            <div className="flex gap-2">
+              <button onClick={copyContent} className="p-2 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-colors" title="Copy">
+                <FiCopy />
+              </button>
+              <button onClick={codeToFile} className="p-2 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-colors" title="Download">
+                <FiDownload />
+              </button>
             </div>
+          </div>
+          <textarea
+            className="flex-1 bg-transparent p-4 font-mono text-sm resize-none focus:outline-none text-gray-200 leading-relaxed custom-scrollbar placeholder-gray-600"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder='console.log("Hello CodoPlayer");'
+            spellCheck="false"
+          />
         </div>
-    </>
+
+        {/* Output Section */}
+        <div className="glass-panel flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5">
+            <h2 className="font-bold text-gray-300">Output console</h2>
+            <button onClick={clear} className="p-2 hover:bg-red-500/20 rounded-lg text-gray-400 hover:text-red-400 transition-colors" title="Clear Output">
+              <FiTrash2 />
+            </button>
+          </div>
+          <div className="flex-1 bg-black/40 p-4 font-mono text-sm overflow-auto text-green-400 whitespace-pre-wrap">
+            {outputLines.length > 0 ? (
+              outputLines.map((line, i) => (
+                <div key={i} className="mb-1">{line}</div>
+              ))
+            ) : (
+              <span className="text-gray-600 italic">Run code to see output...</span>
+            )}
+          </div>
+          <div className="p-4 border-t border-white/10">
+            <button
+              onClick={runCode}
+              className="w-full glass-button bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400 border-yellow-500/30 flex items-center justify-center gap-2 py-3 font-bold"
+            >
+              <FiPlay /> Run Javascript
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 
@@ -260,16 +219,16 @@ function Javascript() {
                     </div>
                     <div className='rightplayground snippet' id='consoleOutput' >
                       {/* {setcode} */
-                      /* {setOutput} */
-                      /* {output} 
-                      </div>
-                      </div>
-                    </div>
-                </div>
-            </div>
-        </>
-      )
-    }
-    
-    export default Javascript
+/* {setOutput} */
+/* {output}
+</div>
+</div>
+</div>
+</div>
+</div>
+</>
+)
+}
+ 
+export default Javascript
 */

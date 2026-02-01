@@ -1,103 +1,120 @@
-import React from 'react'
-// import Header from '../Header';
-import LandingPage from '../HomepageScreen/LandingPage';
-import CodingPage from '../HomepageScreen/CodingPage'; 
-import ImageCod from '../../assets/JavaScript frameworks-rafiki.svg'
-import HtmlCod from '../../assets/Website Creator-amico.svg'
-import Pycod from '../../assets/Man reading-pana.svg'
-import SpeechCod from '../../assets/Speech to text-bro.svg'
-import CodJava from '../../assets/Coding-bro.svg'
-import ImagCod from '../../assets/Writing on the wall-rafiki.svg'
-// import MoreCod from '../../assets/Sponsor-rafiki.svg';
-import MoreCod from '../../assets/paralympic winners podium-pana.svg';
-import Feedback from '../HomepageScreen/Feedback';
-import Footer from '../HomepageScreen/Footer';
+import React from 'react';
+import { NavLink } from 'react-router-dom';
+import {
+  FaJs,
+  FaPython,
+  FaHtml5,
+  FaMicrophone,
+  FaImage,
+  FaJava,
+  FaArrowRight
+} from 'react-icons/fa';
+import { SiDart } from 'react-icons/si';
 
-function Homepage() { 
+// Feature Card Component
+const FeatureCard = ({ title, description, icon: Icon, to, color }) => (
+  <NavLink to={to} className="group">
+    <div className="glass-panel p-6 h-full transition-transform duration-300 hover:-translate-y-2 hover:bg-white/10 relative overflow-hidden">
+      <div className={`absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity ${color}`}>
+        <Icon size={100} />
+      </div>
+      <div className="relative z-10">
+        <div className={`p-3 rounded-xl inline-block mb-4 bg-white/5 ${color}`}>
+          <Icon size={32} className="text-white" />
+        </div>
+        <h3 className="text-xl font-bold mb-2 text-white group-hover:text-blue-200 transition-colors">{title}</h3>
+        <p className="text-gray-400 text-sm mb-6 leading-relaxed">
+          {description}
+        </p>
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 group-hover:text-blue-300">
+          Start Coding <FaArrowRight className="group-hover:translate-x-1 transition-transform" />
+        </span>
+      </div>
+    </div>
+  </NavLink>
+);
 
-  const width2 = window.outerWidth;
+function Homepage() {
+  const features = [
+    {
+      title: "JavaScript Compiler",
+      description: "Run JavaScript code instantly. Perfect for learning logic and practicing algorithms.",
+      icon: FaJs,
+      to: "/editor/javascript",
+      color: "text-yellow-400"
+    },
+    {
+      title: "Python Compiler",
+      description: "Leash out your logic with the easiest programming language. Ideal for data science and scripting.",
+      icon: FaPython,
+      to: "/editor/python",
+      color: "text-blue-500"
+    },
+    {
+      title: "Web Editor",
+      description: "Real-time HTML, CSS, and JS editor. See your changes instantly as you type.",
+      icon: FaHtml5,
+      to: "/editor/html",
+      color: "text-orange-500"
+    },
+    {
+      title: "Dart Compiler",
+      description: "Build mobile and web apps with Dart. The language behind Flutter.",
+      icon: SiDart,
+      to: "/editor/java", // Based on original route
+      color: "text-cyan-400"
+    },
+    {
+      title: "Voice to Code",
+      description: "Speak your code! Use voice commands to write snippets and control the editor.",
+      icon: FaMicrophone,
+      to: "/editor/voice2text",
+      color: "text-purple-400"
+    },
+    {
+      title: "Image to Code",
+      description: "Turn handwritten notes or screenshots into working code using AI.",
+      icon: FaImage,
+      to: "/editor/image2text",
+      color: "text-green-400"
+    },
+  ];
 
   return (
-    <>
-    <div className="smallScreen">
-      <mark>The Screen is Visible with width more than 250px <br/><br/><hr/><br/>Screen Size: {width2}px</mark>
+    <div className="container mx-auto pb-20">
+      {/* Hero Section */}
+      <section className="py-20 text-left">
+        <h1 className="text-5xl md:text-7xl font-sans font-extrabold tracking-tight text-white mb-6">
+          Think. Speak. <br />
+          <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">
+            Code. Repeat.
+          </span>
+        </h1>
+        <p className="text-xl text-gray-400 max-w-2xl mb-10 leading-relaxed">
+          The ultimate platform for coding enthusiasts. Compile languages, convert assets to code,
+          and streamline your workflow with our advanced tools.
+        </p>
+        <div className="flex flex-wrap gap-4">
+          <NavLink to="/editor/javascript">
+            <button className="glass-button bg-white/20 hover:bg-white/30 text-white px-8 py-4 rounded-xl text-lg font-bold shadow-lg shadow-blue-500/20">
+              Start Coding Now
+            </button>
+          </NavLink>
+        </div>
+      </section>
+
+      {/* Grid Section */}
+      <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {features.map((feature, index) => (
+          <FeatureCard key={index} {...feature} />
+        ))}
+      </section>
+
+      {/* Footer / Credits */}
+      <footer className="mt-20 pt-10 border-t border-white/10 text-center text-gray-500">
+        <p>© 2026 CodoFile. Built for developers.</p>
+      </footer>
     </div>
-    <div className="container">
-        {/* <Header/>  */}
-        <LandingPage/> 
-        <CodingPage 
-          title="JavaScript Compiler"
-          con="Run JavaScript"
-          info={<>All The <mark>Logic</mark> That you need to Learn and Practice <mark> JavaScript </mark> will be Accomplished by this <mark> Js Text Editor </mark> .</>} 
-          path='/editor/javaScript' 
-          image={ImageCod}
-          // poss={{'flexDirection':'row'}}
-          
-        />
-        <CodingPage
-          title="Python Compiler"
-          con="Run Python"
-          path="/editor/python"
-          info={<>Leash out All your <mark> Logic and Understanding</mark> with the Easiest Programming Language <mark>Python</mark> in this Super Easy Web IDE</>}
-          image={Pycod}
-          // poss={{'flexDirection':'row-reverse'}}
-          uniId={"uni"}
-        />
-        <CodingPage
-          title="Dart Compiler"
-          path='/editor/java'
-          con="Run Dart"
-          info={<><mark>Dart</mark> is a Programming Language <mark>Developed by Google</mark> and it is use with <mark>Flutter </mark>to Create Mobile and Web Application .Embrace your <mark>Knowledge</mark> with <mark>Dart Code Editor</mark></>}
-          image={CodJava}
-          // poss={{'flexDirection':'row'}}
-        />
-        <CodingPage
-          title="Real-Time Website Editor"
-          path="/editor/html"
-          con="Try Web Editor"
-          info={<>
-            Bored Writing HTML codes in Editor then again and again refreshing Browser for Output?<br/>
-            <mark>Try</mark> our <mark>Real Time Browser</mark> that Automatically updates the Page as per your Code/Program.
-          </>}
-          image={HtmlCod}
-          // poss={{'flexDirection':'row-reverse'}}
-          uniId={"uni"}
-        />
-        <CodingPage
-          title="Image To Code"
-          path='/editor/image2text'
-          image={ImagCod}
-          con="Get Started"
-          info={<>
-            Turn Your <mark>Image into Reality</mark> with this amazing Feature of <mark>Image to Code</mark> Tool. 
-          </>}
-          // poss={{'flexDirection':'row'}}
-        />
-        <CodingPage
-          title="Voice To Code"
-          path='/editor/voice2text'
-          image={SpeechCod}
-          info={<>
-            <mark>"Words Speak more than Actions"</mark> let this quote get Install into your life by our latest tool <mark>Voice to Text</mark> feature .
-          </>}
-          con="Get Started"
-          // poss={{'flexDirection':'row-reverse'}}
-          uniId={"uni"}
-        />
-        <CodingPage
-          title="What We Earned?"
-          path="https://drive.google.com/file/d/1wynjrv73vmnbzIsonh8dfJy_SweR3sq1/view?usp=sharing"
-          // info={<>A <mark>Programmer</mark> has no Limitation towards <mark>Learning and Improving</mark> the World Through its Skills and Knowledge</>}
-          info={<>Achieved <mark><u>First</u></mark> position in <mark>Website Competition</mark> held in <mark>L.N College - Borivali(East).</mark> </>}
-          con="View Certificate"
-          image={MoreCod}
-          // poss={{'flexDirection':'row'}}
-        />
-        <Feedback/>
-        <Footer/>
-        {/* <a href="http://" target="_blank" rel="noopener noreferrer"></a> */}
-    </div>
-    </>
   )
 }
 

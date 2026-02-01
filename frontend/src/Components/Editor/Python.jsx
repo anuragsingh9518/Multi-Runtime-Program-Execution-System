@@ -1,121 +1,114 @@
-import React,{ useState } from 'react';
+import React, { useState } from 'react';
 import LangList from './LangList';
-// import axios from 'axios';
-import copy_icon from '../../assets/copy_icon.gif';
-import download_icon from '../../assets/download_logo.png';
 import { toast } from 'react-hot-toast';
-
+import { FiPlay, FiCopy, FiDownload, FiTrash2 } from 'react-icons/fi';
 
 function Python() {
+  const [code, setCode] = useState('');
+  const [output, setOutput] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const [code,setCode] = useState('');
-  const [output,setOutput] = useState('');
+  const handleSubmit = async () => {
+    if (!code.trim()) {
+      toast.error("Please enter some code first");
+      return;
+    }
 
-  const handleSubmit = async ()=>{
-    toast.loading('Please Wait while File is Execuing');
-    const payload = {
-      language:"py",
-      code
-    };
+    setLoading(true);
+    const toastId = toast.loading('Executing Python code...');
 
-    try{
+    try {
+      const response = await fetch("http://localhost:5000/runpy", {
+        method: 'POST',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language: "py", code })
+      });
+      const data = await response.json();
 
-      // const {data} = await axios.post("http://localhost:5000/runpy",payload)
-      const response = await fetch("http://localhost:5000/runpy",{
-        method:'POST',
-        headers:{
-          "Content-Type":"application/json"
-        },
-        body:JSON.stringify(payload)
-      })
-      const data = await response.json()
-      if(response.ok){
-        toast.remove();
+      if (response.ok) {
         setOutput(data.output);
-        toast.success("Executed Successfully.");
+        toast.success("Execution Complete", { id: toastId });
+      } else {
+        setOutput(data.error || "An error occurred");
+        toast.error("Execution Failed", { id: toastId });
       }
-      else{
-        setOutput(data.error);
-        toast.remove();
-        toast.error("An error Occured.");
-      }
-      // console.log("Faizan Alam",data);
-      // toast.remove();
-      // toast.remove();
-      // setCode("");
-    }catch(err){
-      toast.remove();
-      setOutput("Error in communication with the server")
-      toast.error("Please Enter Valid Python Code");
-      console.log(`error is in python.js .The error : ${err}`);
+    } catch (err) {
+      setOutput("Error connecting to server. Is the backend running?");
+      toast.error("Connection Error", { id: toastId });
+    } finally {
+      setLoading(false);
     }
   }
 
-  const clear = ()=>{
-    toast.success('Output Cleared')
-    const box = document.querySelector("#consoleOutput p");
-    box.innerText = "";
+  const clear = () => {
+    setOutput("");
+    toast.success('Output Cleared');
   }
 
-  const copyContent = ()=>{
-    toast.success("Copied")
+  const copyContent = () => {
     navigator.clipboard.writeText(code);
+    toast.success("Code Copied!");
   }
 
-  const codeToFile = ()=>{
-    toast.success('File is Downloading...')
-    const text = document.querySelector('#python').value;
-    
-    const blob = new Blob([text],{type:"text/python"});
-
+  const downloadCode = () => {
+    const blob = new Blob([code], { type: "text/python" });
     const link = document.createElement("a");
     link.href = window.URL.createObjectURL(blob);
-    link.download = "codofile-python.py";
+    link.download = "main.py";
     link.click();
+    toast.success('Downloading file...');
   }
 
-
   return (
-    <> 
-      <div className="voiceContainer">
-            <div className="voiceBody wholeeditorBody">
-                <div className="leftLang">
-                    <LangList leftcolorpy="white"/>
-                </div>
-                <div className="PlaygroundMain">
-                <div className='runHeaderJS'>
-                    <div className='jsleftheaderfile jsfile'>
-                      <mark><h2>index.py</h2></mark>
-                      <div className='runbtn'>
-                      <button className='vbtn'>
-                      <img className='voicebtn' onClick={copyContent} src={copy_icon} alt='copy'/>
-                      </button>
-                      <button className='vbtn'>
-                      <img className='voicebtn' onClick={codeToFile} src={download_icon} alt='download'/>
-                      </button>
-                        <button className='btn' onClick={handleSubmit}>RUN</button>
-                      </div>
-                    </div>
-                    <div className='jsrightheaderfile jsfile'>
-                      <mark><p>OUTPUT</p></mark>
-                      <button className='clear' onClick={clear}>Clear</button>
-                    </div>
-                  </div>
-                  <div className='jsplayground playground'>
-                    <div className='leftplayground snippet'>
-                    <textarea className='dartpython' name="python" id="python" value={code} onChange={(e)=>setCode(e.target.value)} placeholder='print("hello codoPlayers")'></textarea>
-                    </div>
-                    <h1 className="invisible">
-                      <mark>Output</mark>
-                    </h1>
-                    <div className='rightplayground snippet' id='consoleOutput' >
-                    <p>{output}</p>
-                    </div>
-                  </div>
-                </div>
+    <div className="flex flex-col h-[85vh]">
+      <LangList />
+
+      <div className="flex-1 grid grid-cols-1 lg:grid-cols-2 gap-6 min-h-0">
+        {/* Editor Section */}
+        <div className="glass-panel flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5">
+            <h2 className="font-bold text-gray-300">main.py</h2>
+            <div className="flex gap-2">
+              <button onClick={copyContent} className="p-2 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-colors" title="Copy">
+                <FiCopy />
+              </button>
+              <button onClick={downloadCode} className="p-2 hover:bg-white/10 rounded-lg text-gray-400 hover:text-white transition-colors" title="Download">
+                <FiDownload />
+              </button>
             </div>
+          </div>
+          <textarea
+            className="flex-1 bg-transparent p-4 font-mono text-sm resize-none focus:outline-none text-gray-200 leading-relaxed custom-scrollbar placeholder-gray-600"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder='# Write your Python code here&#10;print("Hello, CodoFile!")'
+            spellCheck="false"
+          />
         </div>
-    </>
+
+        {/* Output Section */}
+        <div className="glass-panel flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5">
+            <h2 className="font-bold text-gray-300">Output console</h2>
+            <button onClick={clear} className="p-2 hover:bg-red-500/20 rounded-lg text-gray-400 hover:text-red-400 transition-colors" title="Clear Output">
+              <FiTrash2 />
+            </button>
+          </div>
+          <div className="flex-1 bg-black/40 p-4 font-mono text-sm overflow-auto text-green-400 whitespace-pre-wrap">
+            {output || <span className="text-gray-600 italic">Run code to see output...</span>}
+          </div>
+          <div className="p-4 border-t border-white/10">
+            <button
+              onClick={handleSubmit}
+              disabled={loading}
+              className="w-full glass-button bg-green-600/20 hover:bg-green-600/40 text-green-400 border-green-500/30 flex items-center justify-center gap-2 py-3 font-bold"
+            >
+              {loading ? 'Running...' : <><FiPlay /> Run Code</>}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }
 

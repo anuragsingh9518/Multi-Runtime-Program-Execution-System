@@ -1,46 +1,33 @@
-import { gsap } from 'gsap';
-import { Draggable } from 'gsap/Draggable';
-import { useEffect } from 'react';
-import LangList from '../Editor/LangList';
-// import headerImg from '../../assets/favi-removebg-preview.png'
+import React from 'react';
 import { NavLink } from 'react-router-dom';
-gsap.registerPlugin(Draggable);
-
 
 function Errorpage() {
-        useEffect(() => {
-          Draggable.create("#dragg", { type: "x,y", edgeResistance: 0.65,bounds: {left:50,top:50}});
-        }, []);
-
-        document.addEventListener('mousemove',function(details){
-          document.querySelectorAll("h1").forEach((elem)=>{
-              const position = elem.getAttribute("value");
-              var x = (window.innerWidth - details.clientX * position)/100;
-              var y = (window.innerHeight = details.clientY * position)/100;
-  
-              elem.style.transform = `translateX(${x}px) translateY(${y}px)`;
-          })
-      })
   return (
-  <div className="errorcontainer">
-  <div className="errorBody">
-      <div className="leftLang">
-          <LangList/>
+    <div className="flex items-center justify-center min-h-[80vh] p-4">
+      <div className="glass-panel p-10 md:p-16 text-center max-w-2xl relative overflow-hidden">
+        {/* Decorative */}
+        <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/20 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-0 left-0 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl"></div>
+
+        <h1 className="text-9xl font-bold text-white/10 mb-4 select-none">404</h1>
+
+        <div className="relative z-10 -mt-16">
+          <h2 className="text-3xl font-bold text-white mb-4">Page Not Found</h2>
+          <p className="text-gray-400 mb-8 text-lg">
+            The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.
+          </p>
+
+          <NavLink to="/">
+            <button className="glass-button bg-white/10 hover:bg-white/20 text-white px-8 py-3 rounded-xl shadow-lg border-white/20">
+              Back to Home
+            </button>
+          </NavLink>
+        </div>
       </div>
-      <div className="errorPage">
-          <div className="errortextcontainer" id='dragg'>
-          <div className="messageEr">
-            <h1  value="7" >404</h1><h3 className='eerrrroorr'>The page you are looking for is out to <span style={{fontSize:"2rem",color:"gray"}}> lunch.</span></h3>
-            <h3>Please come back later.</h3>
-          </div><br />
-            <NavLink to='/'><button className='btn'>Back to Home</button></NavLink>
-          </div>
-      </div>
-  </div>
-</div>
-  )
+    </div>
+  );
 }
 
-export default Errorpage
+export default Errorpage;
 
 

@@ -1,217 +1,160 @@
-import React, { useState } from 'react'
-import Login_svg from '../../assets/Login-amico.svg';
-import blog_svg from '../../assets/blobanimation.svg';
-import { NavLink } from 'react-router-dom';
-// import { useFormik } from 'formik';
-// import { registerSchema } from './schema';
-import {useNavigate} from 'react-router-dom'
-import { toast } from 'react-hot-toast'
+import React, { useState } from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { toast } from 'react-hot-toast';
+import { FiUser, FiMail, FiLock, FiBriefcase } from 'react-icons/fi';
 
-
-// const initialuser = {
-//     username:"",
-//     email:"",
-//     pass:"",
-//     cpass:"",
-//     work:"",
-//     dom:""
-// }
-
-function Register() { 
-
-    const history1 = useNavigate();
-
-    //for storing the data to sent in backend.
-    const [user,setUser] = useState({
-        username:"",
-        email:"",
-        password:"",
-        cpassword:"",
-        role:"",
-        // dom:"",
+function Register() {
+    const navigate = useNavigate();
+    const [user, setUser] = useState({
+        username: "",
+        email: "",
+        password: "",
+        cpassword: "",
+        role: ""
     });
+    const [loading, setLoading] = useState(false);
 
-    let name,value;
-    const handleChange = (e)=>{
-        console.log(e)
-        name = e.target.name;
-        value = e.target.value;
-
-        setUser({...user,[name]:value})
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setUser({ ...user, [name]: value });
     }
 
-    
-
-    // http://localhost:3000/register 
-    // {
-    //     "username":"faizan",
-    //     "email":"user10@gmail.com",
-    //     "role":"web developer",
-    //     "password":123456,
-    //     "cpassword":123456
-    //   }
-    const PostData = async (e)=>{
+    const PostData = async (e) => {
         e.preventDefault();
-        const {username,email,password,cpassword,role,/* dom,*/} = user;
-        const  res = await fetch("http://localhost:5000/register",{
-            method:"POST",
-            headers:{
-                "Content-Type":"application/json"
-            },
-            body:JSON.stringify({
-                username,email,password,cpassword,role,/* dom*/})
-        });
-        const data = await res.json();
+        setLoading(true);
+        const { username, email, password, cpassword, role } = user;
 
-        if(res.status === 422 || !data){
-            // window.alert("Invalid Registration");
-            toast.error("Please Fill The Details.");
-            console.log("Invalid Registration");
-        }
-        else if(res.status === 421){
-            toast.error("Email is Already Registered");
-        }
-        else if(res.status === 420){
-            toast.error('Password is not Matching');
-        }
-        else{
-            // window.alert("Register Successsful");
-            toast.success('Register Successfuly');
-            console.log("Register Successful");
+        try {
+            const res = await fetch("http://localhost:5000/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username, email, password, cpassword, role })
+            });
 
-            // history1.push("/login",{replace:true});
-            history1("/login");
+            const data = await res.json();
+
+            if (res.status === 422 || !data) {
+                toast.error("Please Fill All Details Properly.");
+            } else if (res.status === 421) {
+                toast.error("Email is Already Registered");
+            } else if (res.status === 420) {
+                toast.error('Passwords do not match');
+            } else {
+                toast.success('Registration Successful');
+                navigate("/login");
+            }
+        } catch (error) {
+            toast.error("Something went wrong.");
+            console.error(error);
+        } finally {
+            setLoading(false);
         }
     }
 
+    return (
+        <div className="flex items-center justify-center min-h-[80vh] py-10">
+            <div className="glass-panel p-8 md:p-12 w-full max-w-lg relative overflow-hidden">
+                <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-purple-500 to-pink-500"></div>
 
-    // const handleSubmit = (e)=>{
-    //     e.preventDefault();
-    // }
+                <h2 className="text-3xl font-bold text-white mb-2 text-center">Create Account</h2>
+                <p className="text-gray-400 text-center mb-8">Join the community of developers</p>
 
-    //for authentication purpose below code/..
-    // const {values,errors,handleBlur,touched,handleChange,handleSubmit} =  useFormik({
-    //     initialValues:user,
-    //     validationSchema:registerSchema,
-    //     onSubmit:(values,action)=>{
-    //         console.log(
-    //             " ~ File: Register.jsx ~ line 14 ~ Register ~ values ",
-    //             values
-    //         );
-    //         action.resetForm();
-    //     },
-    // });
-
-     const width2 = window.outerWidth;
-  return (
-    <>
-    <div className="smallScreen">
-      <mark>The Screen is Visible with width more than 250px <br/><br/><hr/><br/>Screen Size: {width2}px</mark>
-    </div>
-        <div className="registerMainComponent">
-        <img className='blob_svg blob_a' src={blog_svg} alt="backgound-svg" />  
-            <img className='blob_svg2 blob_a' src={blog_svg} alt="backgound-svg" />
-            <h1 className='registerTitle title'>Registration</h1><br/>
-            <div className="registerSection">
-                <div className="registerForm"> 
-                    {/* <form onSubmit={handleSubmit}> */}
-                    <form>
-                        <div className="RegisterInputField">
-                            <div className="Registername">
-                                <label className='registerLabels' htmlFor="username"> Username:</label><br />
-                                <input 
-                                type="text" 
-                                name="username" 
-                                id="username" 
-                                // autoComplete='off' 
-                                placeholder='codofile'
-                                value={user.username} 
+                <form className="space-y-5">
+                    <div className="space-y-1">
+                        <label className="text-sm font-medium text-gray-300 ml-1">Username</label>
+                        <div className="relative">
+                            <input
+                                type="text"
+                                name="username"
+                                className="glass-input w-full pl-10"
+                                placeholder="Enter username"
+                                value={user.username}
                                 onChange={handleChange}
-                                // onBlur={handleBlur}
-                                /><br />
-                                {/* {errors.username && touched.username ? (<p className='errorlabelinput'>{errors.username}</p>) : null} */}
-                            </div>
-                            <div className="Registeremail">
-                                <label className='registerLabels' htmlFor="email">Email:</label><br />
-                                <input 
-                                type="text" 
-                                name="email" 
-                                id="email" 
-                                // autoComplete='off' 
-                                placeholder='CodoFile@gmail.com' 
-                                value={user.email} 
-                                onChange={handleChange}
-                                // onBlur={handleBlur}
-                                /><br />
-                                {/* {errors.email && touched.email ? (<p className='errorlabelinput'>{errors.email}</p>) : null} */}
-                            </div>
-                            <div className="Registerpassword">
-                                <label className='registerLabels' htmlFor="pass">Password:</label><br />
-                                <input 
-                                type="password" 
-                                name="password" 
-                                id="password" 
-                                // autoComplete='off' 
-                                placeholder='123456' 
-                                value={user.password} 
-                                onChange={handleChange}
-                                // onBlur={handleBlur}
-                                /><br />
-                                {/* {errors.pass && touched.pass ? (<p className='errorlabelinput'>{errors.pass}</p>) : null} */}
-                            </div>
-                            <div className="Registercpassword">
-                                <label className='registerLabels' htmlFor="cpass">Confirm Password:</label><br />
-                                <input 
-                                type="password" 
-                                name="cpassword" 
-                                id="cpassword" 
-                                // autoComplete='off' 
-                                placeholder='123456'  
-                                value={user.cpassword} 
-                                onChange={handleChange}
-                                // onBlur={handleBlur}
-                                /><br />
-                                {/* {errors.cpass && touched.cpass ? (<p className='errorlabelinput'>{errors.cpass}</p>) : null} */}
-                            </div>
-                            <div className="Registerdomain">
-                                <label className='registerLabels' htmlFor="work">Profession:</label>
-                                <input 
-                                type="text" 
-                                name="role" 
-                                id="role" 
-                                // autoComplete='off' 
-                                placeholder='Web Developer' 
-                                value={user.role} 
-                                onChange={handleChange}
-                                // onBlur={handleBlur}
-                                />
-                                {/* {errors.work && touched.work ? (<p className='errorlabelinput'>{errors.work}</p>) : null} */}
-                            </div>
-                            {/* <div className="Registerdomain">
-                                <label className='registerLabels' htmlFor="dom">You are a :</label><br />
-                                <input 
-                                type="text" 
-                                name="dom" 
-                                id="dom" 
-                                placeholder='Student/Teacher/Learner'
-                                value={user.dom} 
-                                onChange={handleChange}
-                                // onBlur={handleBlur}
-                                 />
-                                 {/* {errors.dom && touched.dom ? (<p className='errorlabelinput'>{errors.dom}</p>) : null} 
-                            </div> */}
+                            />
+                            <FiUser className="absolute left-3 top-3 text-gray-400" />
                         </div>
-                        <input type="submit" onClick={PostData} className='btn registerbtn' />
-                    </form>
-                </div>
-                <div className="registerSVG">
-                    <img src={Login_svg} alt="" />
-                    <p>Already have an Account?  <NavLink to="/login"><span className="registerSwitch">Login Now</span></NavLink></p>
+                    </div>
+
+                    <div className="space-y-1">
+                        <label className="text-sm font-medium text-gray-300 ml-1">Email</label>
+                        <div className="relative">
+                            <input
+                                type="email"
+                                name="email"
+                                className="glass-input w-full pl-10"
+                                placeholder="name@example.com"
+                                value={user.email}
+                                onChange={handleChange}
+                            />
+                            <FiMail className="absolute left-3 top-3 text-gray-400" />
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="space-y-1">
+                            <label className="text-sm font-medium text-gray-300 ml-1">Password</label>
+                            <div className="relative">
+                                <input
+                                    type="password"
+                                    name="password"
+                                    className="glass-input w-full pl-10"
+                                    placeholder="Password"
+                                    value={user.password}
+                                    onChange={handleChange}
+                                />
+                                <FiLock className="absolute left-3 top-3 text-gray-400" />
+                            </div>
+                        </div>
+                        <div className="space-y-1">
+                            <label className="text-sm font-medium text-gray-300 ml-1">Confirm</label>
+                            <div className="relative">
+                                <input
+                                    type="password"
+                                    name="cpassword"
+                                    className="glass-input w-full pl-10"
+                                    placeholder="Confirm"
+                                    value={user.cpassword}
+                                    onChange={handleChange}
+                                />
+                                <FiLock className="absolute left-3 top-3 text-gray-400" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="space-y-1">
+                        <label className="text-sm font-medium text-gray-300 ml-1">Profession</label>
+                        <div className="relative">
+                            <input
+                                type="text"
+                                name="role"
+                                className="glass-input w-full pl-10"
+                                placeholder="e.g. Web Developer"
+                                value={user.role}
+                                onChange={handleChange}
+                            />
+                            <FiBriefcase className="absolute left-3 top-3 text-gray-400" />
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        onClick={PostData}
+                        disabled={loading}
+                        className="w-full glass-button bg-purple-600/20 hover:bg-purple-600/40 text-white font-bold py-3 mt-4 disabled:opacity-50 border-purple-500/30 hover:border-purple-500/50"
+                    >
+                        {loading ? 'Registering...' : 'Register'}
+                    </button>
+                </form>
+
+                <div className="mt-6 text-center text-sm text-gray-400">
+                    Already have an account?{' '}
+                    <NavLink to="/login" className="text-purple-400 hover:text-purple-300 font-medium hover:underline">
+                        Login Now
+                    </NavLink>
                 </div>
             </div>
         </div>
-    </>
-  )
+    )
 }
 
 export default Register
